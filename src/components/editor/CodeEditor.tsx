@@ -213,6 +213,7 @@ export function CodeEditor() {
           matches the glass/hairline language used across the rest of the app. */}
       <div className="ak-glass ak-hairline absolute right-3 top-2 z-10 flex overflow-hidden rounded-lg backdrop-blur-md">
         <button
+          type="button"
           onClick={handleCopy}
           title="Copy all code"
           className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] transition-colors hover:bg-[rgba(186,214,247,0.08)] hover:text-frost ${
@@ -230,6 +231,7 @@ export function CodeEditor() {
         </button>
         <span className="w-px shrink-0 bg-[rgba(186,215,247,0.1)]" />
         <button
+          type="button"
           onClick={handlePaste}
           title="Paste from clipboard at the cursor"
           className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] text-mist transition-colors hover:bg-[rgba(186,214,247,0.08)] hover:text-frost"
@@ -239,6 +241,7 @@ export function CodeEditor() {
         </button>
         <span className="w-px shrink-0 bg-[rgba(186,215,247,0.1)]" />
         <button
+          type="button"
           onClick={handleClear}
           title="Clear all code"
           className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] text-mist transition-colors hover:bg-[rgba(186,214,247,0.08)] hover:text-frost"
