@@ -56,6 +56,8 @@ export function LanguageSelector() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         title="Choose language"
+        aria-haspopup="listbox"
+        aria-expanded={open}
         className="flex items-center gap-1.5 rounded bg-muted/70 px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         <span aria-hidden>{current.icon}</span>
@@ -64,7 +66,10 @@ export function LanguageSelector() {
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-md border border-border/60 bg-popover shadow-lg">
+        <div
+          role="listbox"
+          className="absolute left-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-md border border-border/60 bg-popover shadow-lg"
+        >
           {OPTIONS.map((o) => {
             const active = o.id === language;
             return (
@@ -72,6 +77,8 @@ export function LanguageSelector() {
                 key={o.label}
                 type="button"
                 disabled={o.comingSoon}
+                role="option"
+                aria-selected={active}
                 onClick={() => {
                   if (o.id && !o.comingSoon) setLanguage(o.id);
                   setOpen(false);
