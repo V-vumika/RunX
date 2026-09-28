@@ -1,6 +1,6 @@
 ![Build](https://img.shields.io/github/actions/workflow/status/V-vumika/RunX/build.yml?branch=main) ![License](https://img.shields.io/badge/license-MIT-blue)
 
-# RunX
+# RunX Built by Vumika
 
 An AI-powered code execution, DSA, and complexity visualizer for students.
 
