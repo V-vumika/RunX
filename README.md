@@ -11,7 +11,7 @@ The goal is to replace the opaque "Code → Output" mental model with
 visibility into execution, memory, variables, the call stack, and
 data-structure changes.
 
-## Status — v1.0
+## Status — v1.0.0
 
 Python and JavaScript are full, equal citizens end to end:
 
