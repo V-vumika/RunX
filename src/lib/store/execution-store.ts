@@ -14,6 +14,7 @@ import {
 import { preflightCheck, type SupportIssue } from "@/lib/execution/support-check";
 import { stepBudget } from "@/lib/execution/step-budget";
 import { staticComplexity } from "@/lib/explain/lang";
+import { trackCodeExecuted } from "@/lib/analytics/posthog";
 
 /** Starter program: a loop accumulator + recursion, to exercise the visualizer. */
 export const DEFAULT_CODE = `def factorial(n):
@@ -273,6 +274,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
         maxSteps: stepBudget(source),
         stdin: get().stdin,
       });
+      trackCodeExecuted(language, result.error ? "error" : result.truncated ? "truncated" : "success");
       // Languages whose tracer doesn't emit complexity facts (JavaScript
       // today) get them from the client-side static analyzer, so the
       // Complexity tab works identically across languages.
@@ -290,6 +292,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
       // the final state — watching it run line by line is the whole point.
       if (result.snapshots.length > 1) get().play();
     } catch (err) {
+      trackCodeExecuted(language, "engine_error");
       set({
         isRunning: false,
         runError: err instanceof Error ? err.message : String(err),

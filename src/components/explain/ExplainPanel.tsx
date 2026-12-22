@@ -9,6 +9,7 @@ import { classifyProgram, type AlgoKind } from "@/lib/explain/classify";
 import { explainException } from "@/lib/explain/exceptions";
 import { ExampleGallery } from "@/components/explain/ExampleGallery";
 import { EngineLoadingState } from "@/components/execution/EngineLoadingState";
+import { TrackedVisualizer } from "@/components/analytics/TrackedVisualizer";
 import type { ExecutionError, Snapshot, Variable, ValueNode } from "@/types/snapshot";
 import type { SupportIssue } from "@/lib/execution/support-check";
 
@@ -391,14 +392,20 @@ export function ExplainPanel() {
         {summary && <AlgoBadge kind={summary.kind} complexity={summary.complexity} />}
 
         {/* algorithm animation */}
-        {hasAlgoView && summary && <AutoViz kind={summary.kind} snapshots={snapshots} step={currentStep} />}
+        {hasAlgoView && summary && (
+          <TrackedVisualizer snapshots={snapshots} step={currentStep} language={language} visualizer={summary.kind}>
+            <AutoViz kind={summary.kind} snapshots={snapshots} step={currentStep} />
+          </TrackedVisualizer>
+        )}
 
         {/* live data structures */}
-        <StructureList structures={shownStructures} snapshots={snapshots} step={currentStep} />
+        <StructureList structures={shownStructures} snapshots={snapshots} step={currentStep} language={language} />
 
         {/* universal fallback */}
         {!hasAlgoView && shownStructures.length === 0 && (
-          <GenericViz snapshots={snapshots} step={currentStep} />
+          <TrackedVisualizer snapshots={snapshots} step={currentStep} language={language} visualizer="generic">
+            <GenericViz snapshots={snapshots} step={currentStep} />
+          </TrackedVisualizer>
         )}
 
         {/* current step card */}

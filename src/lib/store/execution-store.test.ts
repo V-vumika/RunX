@@ -1,0 +1,58 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { RunResult } from "@/types/snapshot";
+
+const mocks = vi.hoisted(() => ({ run: vi.fn(), trackCodeExecuted: vi.fn() }));
+vi.mock("@/lib/execution/providers", () => ({
+  getExecutionClient: () => ({ run: mocks.run }),
+}));
+vi.mock("@/lib/analytics/posthog", () => ({ trackCodeExecuted: mocks.trackCodeExecuted }));
+
+import { useExecutionStore } from "./execution-store";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  useExecutionStore.getState().reset();
+  useExecutionStore.setState({ language: "python", isRunning: false });
+  useExecutionStore.getState().setCode("print('PRIVATE_SOURCE')");
+  useExecutionStore.getState().setStdin("PRIVATE_STDIN");
+});
+afterEach(() => useExecutionStore.getState().pause());
+
+describe("execution analytics", () => {
+  it.each([
+    [null, false, "success"],
+    [{ type: "Error", message: "PRIVATE_ERROR", line: 1, traceback: "PRIVATE_SOURCE" }, false, "error"],
+    [null, true, "truncated"],
+  ] as const)("sends only language and status after a worker result (%s, %s)", async (error, truncated, status) => {
+    mocks.run.mockResolvedValue({
+      snapshots: [], stdout: "PRIVATE_STDOUT", error, truncated, durationMs: 1,
+    } satisfies RunResult);
+    await useExecutionStore.getState().run();
+    expect(mocks.trackCodeExecuted.mock.calls).toEqual([["python", status]]);
+  });
+
+  it("uses the language at run start even if the store changes while awaiting the worker", async () => {
+    let resolve!: (value: RunResult) => void;
+    mocks.run.mockReturnValue(new Promise<RunResult>((done) => { resolve = done; }));
+    useExecutionStore.setState({ language: "javascript" });
+    useExecutionStore.getState().setCode("console.log('PRIVATE_SOURCE')");
+    const running = useExecutionStore.getState().run();
+    useExecutionStore.setState({ language: "python" });
+    resolve({ snapshots: [], stdout: "PRIVATE_STDOUT", error: null, truncated: false, durationMs: 1 });
+    await running;
+    expect(mocks.trackCodeExecuted.mock.calls).toEqual([["javascript", "success"]]);
+  });
+
+  it("reports engine failures without forwarding exception text", async () => {
+    mocks.run.mockRejectedValue(new Error("PRIVATE_SOURCE in engine failure"));
+    await useExecutionStore.getState().run();
+    expect(mocks.trackCodeExecuted.mock.calls).toEqual([["python", "engine_error"]]);
+  });
+
+  it("does not count preflight validation failures as executed code", async () => {
+    useExecutionStore.getState().setCode("def solve(n):\n    return n");
+    await useExecutionStore.getState().run();
+    expect(mocks.run).not.toHaveBeenCalled();
+    expect(mocks.trackCodeExecuted).not.toHaveBeenCalled();
+  });
+});
