@@ -2,16 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
 
 /**
  * Persistent top nav in AuthKit's layout: a muted wordmark on the left, the
- * product logo mark centered on wide screens, and GitHub + account controls on the right.
+ * product logo mark centered, and a GitHub button + CTA pill on the right.
  * Transparent over the lit hero, then a frosted navy bar once the page scrolls.
  */
 export function SiteNav() {
   const [scrolled, setScrolled] = useState(false);
-  const { user, loading, busy, configured, error, signIn, signOut } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -28,11 +27,11 @@ export function SiteNav() {
           : "border-b border-transparent"
       }`}
     >
-      <div className="relative mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
+      <div className="relative mx-auto flex max-w-6xl items-center px-6 py-4">
         {/* Left: muted wordmark. */}
         <Link
           href="/"
-          className="shrink-0 font-display text-lg font-medium tracking-tight text-mist transition-colors hover:text-frost"
+          className="font-display text-lg font-medium tracking-tight text-mist transition-colors hover:text-frost"
         >
           Run<span className="text-[#b8a9fb]">X</span>
         </Link>
@@ -41,13 +40,13 @@ export function SiteNav() {
         <Link
           href="/"
           aria-label="RunX"
-          className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 opacity-90 transition-opacity hover:opacity-100 xl:block"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-90 transition-opacity hover:opacity-100"
         >
           <LogoMark />
         </Link>
 
-        {/* Right: section links + GitHub + the existing Google auth actions. */}
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
+        {/* Right: section links + GitHub + CTA. */}
+        <div className="ml-auto flex items-center gap-2.5">
           <nav className="mr-1 hidden items-center gap-1 md:flex">
             <NavLink href="#features">Features</NavLink>
             <NavLink href="#showcase">Visualizers</NavLink>
@@ -62,19 +61,24 @@ export function SiteNav() {
           >
             <GithubIcon />
           </a>
-          <button
-            type="button"
-            disabled={loading || busy || !configured}
-            onClick={() => void (user ? signOut() : signIn())}
-            title={!configured ? "Google sign-in is not configured." : undefined}
-            className="flex h-9 items-center whitespace-nowrap rounded-full border border-[rgba(186,215,247,0.16)] bg-[rgba(199,211,234,0.06)] px-3 text-xs font-medium text-frost transition-colors hover:border-[rgba(155,140,247,0.4)] hover:bg-[rgba(199,211,234,0.1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b8cf7] disabled:opacity-50 sm:px-5"
-          >
-            {loading ? "Checking sign-in…" : user ? "Sign out" : "Sign in with Google"}
-          </button>
+          <AuthProvider><NavAuthButton /></AuthProvider>
         </div>
       </div>
-      {error && <p role="status" className="mx-auto max-w-6xl px-4 pb-3 text-xs text-mist sm:px-6">{error}</p>}
     </header>
+  );
+}
+
+function NavAuthButton() {
+  const { user, loading, busy, configured, signIn, signOut } = useAuth();
+  return (
+    <button
+      type="button"
+      disabled={loading || busy || !configured}
+      onClick={() => void (user ? signOut() : signIn())}
+      className="flex h-9 items-center rounded-full border border-[rgba(186,215,247,0.16)] bg-[rgba(199,211,234,0.06)] px-5 text-xs font-medium text-frost transition-colors hover:border-[rgba(155,140,247,0.4)] hover:bg-[rgba(199,211,234,0.1)]"
+    >
+      {user ? "Sign out" : "Sign in with Google"}
+    </button>
   );
 }
 
