@@ -39,7 +39,8 @@ Python and JavaScript are full, equal citizens end to end:
 - **Python execution:** Pyodide (loaded from CDN, runs in a classic Web Worker)
 - **JavaScript execution:** a dedicated Web Worker; source is instrumented
   with `acorn` (parse) + `astring` (regenerate) for the per-line trace
-- Later: a backend sandbox for Java/C++, Supabase (accounts/save)
+- Optional: Supabase Google sign-in and private saved runs
+- Later: a backend sandbox for Java/C++
 
 ## Architecture
 
@@ -68,7 +69,7 @@ same shape — not a UI rebuild.
 
 ## Getting started
 
-Requires Node.js 20 or newer.
+Requires Node.js 22 or newer (the Supabase SDK's minimum).
 
 ```bash
 npm install
@@ -79,6 +80,11 @@ Open http://localhost:3000/app, paste or write code in the editor, hit
 **Run**, then step through execution with the controls (or the ← / → arrow
 keys, or Space to auto-play) and watch the variables, call stack, output,
 and matching visualizer update at each step.
+
+Accounts are optional. To enable Google sign-in and Save Run, follow
+[the Supabase setup guide](docs/SUPABASE.md), including its database migration
+and OAuth redirect configuration. Both workspace and interview mode expose the
+controls; private saved runs live at `/app/saved`.
 
 > The first Python run downloads the Pyodide runtime from the jsDelivr CDN,
 > so it needs network access and takes a moment on first load. JavaScript

@@ -1,13 +1,14 @@
 # Supabase
 
-Database / auth / storage client (later phase — not part of the Phase 1 MVP).
+Google OAuth and private saved runs use `@supabase/ssr` and
+`@supabase/supabase-js`. There is no service-role client or ORM.
 
-Planned:
+- `client.ts`: cookie-backed browser client, including the OAuth PKCE verifier.
+- `server.ts`: request-scoped server/Route Handler client using async `cookies()`.
+- `config.ts`: optional public project URL and anon key.
+- `database.types.ts`: types matching the saved-runs migration.
+- `saved-runs.ts`: allowlisted payload validation and a bounded JSON reader.
+- `redirect.ts`: fixed OAuth return-path allowlist.
+- `oauth-draft.ts`: one-time, tab-local editor restoration across Google redirects.
 
-- `client.ts` — browser client via `@supabase/supabase-js`.
-- `server.ts` — server client for Route Handlers / Server Components.
-- Auth: email/password + OAuth.
-- Persisted: saved code snippets, shared traces, user progress.
-
-Decision still open per project brief: `@supabase/supabase-js` directly for
-simple CRUD vs. Prisma against the Supabase Postgres instance.
+See [setup, data flow and key-line walkthrough](../../../docs/SUPABASE.md).

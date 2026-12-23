@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeEditor } from "@/components/editor/CodeEditor";
 import { LanguageSelector } from "@/components/editor/LanguageSelector";
 import { ShareButton } from "@/components/ShareButton";
+import { RunAccountControls } from "@/components/auth/RunAccountControls";
 import { MobileSplitView } from "@/components/MobileSplitView";
 import { decodeShare } from "@/lib/share";
 import { ExecutionControls } from "@/components/execution/ExecutionControls";
@@ -53,7 +54,7 @@ export function Workspace() {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
-      <header className="flex items-center gap-3 border-b border-[rgba(186,215,247,0.08)] bg-[rgba(5,6,15,0.6)] px-4 py-3 backdrop-blur-xl">
+      <header className="flex flex-wrap items-center gap-3 border-b border-[rgba(186,215,247,0.08)] bg-[rgba(5,6,15,0.6)] px-4 py-3 backdrop-blur-xl">
         <Link href="/" className="flex items-center gap-3" title="Back to home">
           <span className="ak-glass ak-hairline flex size-8 shrink-0 items-center justify-center rounded-md text-frost">
             <ScanSearch className="size-5" />
@@ -67,7 +68,8 @@ export function Workspace() {
             </span>
           </span>
         </Link>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <RunAccountControls />
           <Link
             href="/app/interview"
             className="flex h-8 items-center gap-1.5 rounded-md border border-[rgba(186,215,247,0.14)] bg-[rgba(199,211,234,0.05)] px-3 text-xs font-medium text-mist transition-colors hover:border-[rgba(155,140,247,0.4)] hover:text-frost"

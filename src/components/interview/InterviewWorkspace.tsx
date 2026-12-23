@@ -22,6 +22,7 @@ import { ComplexityPanel } from "@/components/explain/ComplexityPanel";
 import { ProblemPanel } from "@/components/interview/ProblemPanel";
 import { ProblemPicker } from "@/components/interview/ProblemPicker";
 import { Timer } from "@/components/interview/Timer";
+import { RunAccountControls } from "@/components/auth/RunAccountControls";
 import { useExecutionStore } from "@/lib/store/execution-store";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { INTERVIEW_PROBLEMS, getInterviewProblem } from "@/lib/interview/problems";
@@ -73,7 +74,8 @@ export function InterviewWorkspace() {
 
         <ProblemPicker activeId={problemId} onSelect={setProblemId} />
 
-        <div className="ml-auto shrink-0">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <RunAccountControls />
           <Timer key={problemId} />
         </div>
       </header>

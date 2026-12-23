@@ -15,6 +15,7 @@ import { preflightCheck, type SupportIssue } from "@/lib/execution/support-check
 import { stepBudget } from "@/lib/execution/step-budget";
 import { staticComplexity } from "@/lib/explain/lang";
 import { trackCodeExecuted } from "@/lib/analytics/posthog";
+import type { RunDraft } from "@/lib/supabase/database.types";
 
 /** Starter program: a loop accumulator + recursion, to exercise the visualizer. */
 export const DEFAULT_CODE = `def factorial(n):
@@ -116,6 +117,7 @@ interface ExecutionState {
   setLanguage: (language: Language) => void;
   setInput: (name: string, value: string) => void;
   setStdin: (stdin: string) => void;
+  restoreRun: (draft: RunDraft) => void;
   initEngine: () => void;
   run: () => Promise<void>;
   stepForward: () => void;
@@ -198,6 +200,19 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
     set((state) => ({ inputs: { ...state.inputs, [name]: value } })),
 
   setStdin: (stdin) => set({ stdin }),
+
+  // Restore inputs and source together, with a fresh trace; never execute on load.
+  restoreRun: (draft) => {
+    if (get().isRunning) return;
+    get().pause();
+    set((state) => ({
+      ...draft,
+      ...deriveEntry(draft.language, draft.code, draft.inputs),
+      _codeByLang: { ...state._codeByLang, [state.language]: state.code, [draft.language]: draft.code },
+      snapshots: [], currentStep: 0, result: null, runError: null, supportWarnings: [],
+    }));
+    get().initEngine();
+  },
 
   // (Re)points the status subscription at the current language's engine and
   // starts loading it. Called on mount and after every language switch.

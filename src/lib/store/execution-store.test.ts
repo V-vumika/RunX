@@ -56,3 +56,29 @@ describe("execution analytics", () => {
     expect(mocks.trackCodeExecuted).not.toHaveBeenCalled();
   });
 });
+
+describe("restore saved run", () => {
+  it("restores source, language and matching inputs together without running or sending analytics", () => {
+    const store = useExecutionStore.getState();
+    store.play();
+    store.restoreRun({
+      code: "function solve(n) { return n; }", language: "javascript", stdin: "saved stdin", inputs: { n: "[2, 4]", stale: "ignored" },
+    });
+    const restored = useExecutionStore.getState();
+    expect(restored.language).toBe("javascript");
+    expect(restored.code).toBe("function solve(n) { return n; }");
+    expect(restored.stdin).toBe("saved stdin");
+    expect(restored.inputs).toEqual({ n: "[2, 4]" });
+    expect(restored.snapshots).toEqual([]);
+    expect(restored.result).toBeNull();
+    expect(restored.isPlaying).toBe(false);
+    expect(restored._playTimer).toBeNull();
+    expect(mocks.run).not.toHaveBeenCalled();
+    expect(mocks.trackCodeExecuted).not.toHaveBeenCalled();
+  });
+  it("does not replace an in-flight execution", () => {
+    useExecutionStore.setState({ isRunning: true });
+    useExecutionStore.getState().restoreRun({ code: "print('saved')", language: "python", stdin: "", inputs: {} });
+    expect(useExecutionStore.getState().code).toBe("print('PRIVATE_SOURCE')");
+  });
+});

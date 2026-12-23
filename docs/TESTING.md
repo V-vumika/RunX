@@ -31,3 +31,8 @@ Current areas: `support-check`, `entry/python`, `entry/javascript`, `narrate`,
 `classify`, `detect-live`, `measure`, `js-tracer/instrument`, `js-worker`,
 `share`. See `docs/HARDENING.md` for the phase that established this
 corpus and why (Phase 1.3).
+
+Auth/saved-run regression tests also cover server authorization, redirects,
+cookie refresh, input limits and store restoration. The SQL/RLS test under
+`supabase/tests/` is separate from Vitest and needs a disposable PostgreSQL or
+local Supabase database. See [Supabase verification](SUPABASE.md#verification).
