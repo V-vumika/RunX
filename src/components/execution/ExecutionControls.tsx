@@ -19,6 +19,7 @@ import {
   selectCurrentSnapshot,
   useExecutionStore,
 } from "@/lib/store/execution-store";
+import { getExecutionStepShortcut } from "@/lib/execution/keyboard-shortcuts";
 
 const SPEED_OPTIONS = [0.5, 1, 2, 4];
 
@@ -48,11 +49,12 @@ export function ExecutionControls() {
   // Arrow-key stepping
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el  = document.activeElement;
-      const tag = el?.tagName.toLowerCase();
-      if (tag === "textarea" || tag === "input" || (el as HTMLElement)?.isContentEditable) return;
-      if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); stepForward(); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); stepBackward(); }
+      const step = getExecutionStepShortcut(e, document.activeElement);
+      if (!step) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (step === "forward") stepForward();
+      else stepBackward();
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);

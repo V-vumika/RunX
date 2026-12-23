@@ -108,15 +108,12 @@ export function CodeEditor() {
     monacoRef.current = monaco;
     decorationsRef.current = editor.createDecorationsCollection();
 
-    // Ensure paste always works — explicitly bind Ctrl+V / Cmd+V
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyV, () => {
-      editor.trigger("keyboard", "editor.action.clipboardPasteAction", null);
-    });
+    // Leave Cut/Copy/Paste and text input to Monaco's native browser handlers.
 
     // Ctrl/Cmd+Enter runs the code, even while typing in the editor.
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
       useExecutionStore.getState().run();
-    });
+    }, "editorTextFocus");
   };
 
   // Copy the whole program to the clipboard, with a fallback for insecure
