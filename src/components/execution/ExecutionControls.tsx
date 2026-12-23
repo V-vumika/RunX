@@ -53,11 +53,10 @@ export function ExecutionControls() {
       if (tag === "textarea" || tag === "input" || (el as HTMLElement)?.isContentEditable) return;
       if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); stepForward(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); stepBackward(); }
-      else if (e.key === " ") { e.preventDefault(); e.stopPropagation(); togglePlay(); }
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [stepForward, stepBackward, togglePlay]);
+  }, [stepForward, stepBackward]);
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -109,7 +108,7 @@ export function ExecutionControls() {
           variant="outline" size="icon"
           onClick={togglePlay}
           disabled={!hasTrace || atEnd}
-          title={isPlaying ? "Pause (Space)" : "Auto-play (Space)"}
+          title={isPlaying ? "Pause" : "Auto-play"}
           aria-label={isPlaying ? "Pause" : "Auto-play"}
         >
           {isPlaying
