@@ -19,7 +19,7 @@
 **Rules to follow:**
 - Ask before adding any new major dependency outside the stack above — this includes anything Java/C++ needs: a backend framework/runtime, sandboxing tooling. (acorn/astring are already approved and installed — no need to re-ask for JS parsing.)
 - Complexity *class* = rules-based (loop nesting + recursion detection), per language. The LLM only writes the explanation — it never decides the class.
-- **The AI teacher (per-step LLM explanation) is CANCELLED** (decided 2026-07-07) — do not wire an LLM provider or re-propose it. The scaffold (`src/lib/ai/explain.ts` + `POST /api/explain`) stays an unconfigured no-op; the deterministic rules narrator is the only explanation path, including in Interview mode's tips/grading.
+- **Per-step AI teaching remains cancelled. On-demand AI Explanation is enabled by the current request (2026-12-23):** `src/lib/ai/explain.ts` + `POST /api/explain` use server-side Google Gemini only after Generate is clicked, with durable daily quotas. See `src/lib/ai/README.md` for setup. The deterministic narrator, complexity classifier and Interview grading remain the primary path; never call an LLM automatically per step or let it decide the complexity class.
 - AI / API keys: server-side only (Route Handlers / Server Actions), never in the client.
 - Run user code only inside an isolated worker or sandbox, never on the main thread or our own infra unisolated — Python: Pyodide worker; JS: its own dedicated worker; Java/C++: a sandboxed backend container (never executed directly on the host).
 - Don't bump `react-resizable-panels` past v3 (v4 renames exports and breaks shadcn). Pyodide version is a const in the worker — verify the CDN dir exists before changing it.

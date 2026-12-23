@@ -43,6 +43,7 @@ describe("execution analytics", () => {
     resolve({ snapshots: [], stdout: "PRIVATE_STDOUT", error: null, truncated: false, durationMs: 1 });
     await running;
     expect(mocks.trackCodeExecuted.mock.calls).toEqual([["javascript", "success"]]);
+    expect(useExecutionStore.getState().resultContext?.language).toBe("javascript");
   });
 
   it("reports engine failures without forwarding exception text", async () => {
@@ -56,6 +57,22 @@ describe("execution analytics", () => {
     await useExecutionStore.getState().run();
     expect(mocks.run).not.toHaveBeenCalled();
     expect(mocks.trackCodeExecuted).not.toHaveBeenCalled();
+  });
+});
+
+describe("AI result provenance", () => {
+  it("retains the executed editor source even if code changes before the worker finishes", async () => {
+    let resolve!: (value: RunResult) => void;
+    mocks.run.mockReturnValue(new Promise<RunResult>((done) => { resolve = done; }));
+    const code = useExecutionStore.getState().code;
+    const running = useExecutionStore.getState().run();
+    useExecutionStore.getState().setCode("print('new code')");
+    resolve({ snapshots: [], stdout: "old output", error: null, truncated: false, durationMs: 1 });
+    await running;
+    expect(useExecutionStore.getState().resultContext).toEqual({ code, language: "python" });
+    expect(useExecutionStore.getState().code).toBe("print('new code')");
+    useExecutionStore.getState().reset();
+    expect(useExecutionStore.getState().resultContext).toBeNull();
   });
 });
 

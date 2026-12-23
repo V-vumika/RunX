@@ -17,6 +17,7 @@ import { staticComplexity } from "@/lib/explain/lang";
 import { trackCodeExecuted } from "@/lib/analytics/posthog";
 import type { RunDraft } from "@/lib/supabase/database.types";
 import { useGuestRunsStore } from "./guest-runs-store";
+import type { ResultContext } from "@/lib/ai/context";
 
 /** Starter program: a loop accumulator + recursion, to exercise the visualizer. */
 export const DEFAULT_CODE = `def factorial(n):
@@ -98,6 +99,8 @@ interface ExecutionState {
   currentStep: number;
   isRunning: boolean;
   result: RunResult | null;
+  /** Source identity for the completed result, independent of later editor changes. */
+  resultContext: ResultContext | null;
   runError: string | null;
   /** Non-blocking support warnings (network/files/threads/async) for the last run. */
   supportWarnings: SupportIssue[];
@@ -143,6 +146,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
   currentStep: 0,
   isRunning: false,
   result: null,
+  resultContext: null,
   runError: null,
   supportWarnings: [],
 
@@ -162,7 +166,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
       const derived = deriveEntry(state.language, code, state.inputs);
       const cleared =
         state.snapshots.length > 0
-          ? { snapshots: [], currentStep: 0, result: null, runError: null, supportWarnings: [] }
+          ? { snapshots: [], currentStep: 0, result: null, resultContext: null, runError: null, supportWarnings: [] }
           : {};
       return {
         code,
@@ -191,6 +195,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
       snapshots: [],
       currentStep: 0,
       result: null,
+      resultContext: null,
       runError: null,
       supportWarnings: [],
     });
@@ -210,7 +215,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
       ...draft,
       ...deriveEntry(draft.language, draft.code, draft.inputs),
       _codeByLang: { ...state._codeByLang, [state.language]: state.code, [draft.language]: draft.code },
-      snapshots: [], currentStep: 0, result: null, runError: null, supportWarnings: [],
+      snapshots: [], currentStep: 0, result: null, resultContext: null, runError: null, supportWarnings: [],
     }));
     get().initEngine();
   },
@@ -253,6 +258,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
         supportWarnings: [],
         snapshots: [],
         result: null,
+        resultContext: null,
         currentStep: 0,
       });
       return;
@@ -302,6 +308,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
       set({
         snapshots: result.snapshots,
         result,
+        resultContext: { code, language },
         currentStep: 0,
         isRunning: false,
       });
@@ -315,6 +322,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
         runError: err instanceof Error ? err.message : String(err),
         snapshots: [],
         result: null,
+        resultContext: null,
         currentStep: 0,
       });
     }
@@ -342,7 +350,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
 
   reset: () => {
     get().pause();
-    set({ snapshots: [], currentStep: 0, result: null, runError: null, supportWarnings: [] });
+    set({ snapshots: [], currentStep: 0, result: null, resultContext: null, runError: null, supportWarnings: [] });
   },
 
   play: () => {

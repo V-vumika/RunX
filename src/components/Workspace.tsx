@@ -22,6 +22,7 @@ import { InputsPanel } from "@/components/execution/InputsPanel";
 import { StdinPanel } from "@/components/execution/StdinPanel";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { ComplexityPanel } from "@/components/explain/ComplexityPanel";
+import { AIExplanationPanel } from "@/components/explain/AIExplanationPanel";
 import { useExecutionStore } from "@/lib/store/execution-store";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 
@@ -139,7 +140,7 @@ function ResultTabs() {
   return (
     <Tabs defaultValue="explain" className="flex h-full flex-col gap-0">
       <div className="border-b px-3 py-1.5">
-        <TabsList className="h-8 w-full justify-start">
+        <TabsList className="h-8 w-full justify-start overflow-x-auto">
           <TabsTrigger value="explain" className="text-xs">
             Explain
           </TabsTrigger>
@@ -149,6 +150,7 @@ function ResultTabs() {
           <TabsTrigger value="output" className="text-xs">
             Output
           </TabsTrigger>
+          <TabsTrigger value="ai" className="text-xs">AI Explanation</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="explain" className="min-h-0 flex-1 overflow-hidden">
@@ -159,6 +161,9 @@ function ResultTabs() {
       </TabsContent>
       <TabsContent value="output" className="min-h-0 flex-1 overflow-hidden">
         <OutputPanel />
+      </TabsContent>
+      <TabsContent value="ai" className="min-h-0 flex-1 overflow-hidden">
+        <AIExplanationPanel />
       </TabsContent>
     </Tabs>
   );

@@ -19,6 +19,7 @@ import { InputsPanel } from "@/components/execution/InputsPanel";
 import { StdinPanel } from "@/components/execution/StdinPanel";
 import { ExplainPanel } from "@/components/explain/ExplainPanel";
 import { ComplexityPanel } from "@/components/explain/ComplexityPanel";
+import { AIExplanationPanel } from "@/components/explain/AIExplanationPanel";
 import { ProblemPanel } from "@/components/interview/ProblemPanel";
 import { ProblemPicker } from "@/components/interview/ProblemPicker";
 import { Timer } from "@/components/interview/Timer";
@@ -134,7 +135,7 @@ function ResultTabs({ problem }: { problem: (typeof INTERVIEW_PROBLEMS)[number] 
   return (
     <Tabs defaultValue="problem" className="flex h-full flex-col gap-0">
       <div className="border-b px-3 py-1.5">
-        <TabsList className="h-8 w-full justify-start">
+        <TabsList className="h-8 w-full justify-start overflow-x-auto">
           <TabsTrigger value="problem" className="text-xs">
             Problem
           </TabsTrigger>
@@ -147,6 +148,7 @@ function ResultTabs({ problem }: { problem: (typeof INTERVIEW_PROBLEMS)[number] 
           <TabsTrigger value="output" className="text-xs">
             Output
           </TabsTrigger>
+          <TabsTrigger value="ai" className="text-xs">AI Explanation</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="problem" className="min-h-0 flex-1 overflow-hidden">
@@ -160,6 +162,9 @@ function ResultTabs({ problem }: { problem: (typeof INTERVIEW_PROBLEMS)[number] 
       </TabsContent>
       <TabsContent value="output" className="min-h-0 flex-1 overflow-hidden">
         <OutputPanel />
+      </TabsContent>
+      <TabsContent value="ai" className="min-h-0 flex-1 overflow-hidden">
+        <AIExplanationPanel />
       </TabsContent>
     </Tabs>
   );
