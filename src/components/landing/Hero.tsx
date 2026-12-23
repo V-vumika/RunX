@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { Play, SkipBack, SkipForward } from "lucide-react";
+import Link from "next/link";
 
 import { HeroBackdrop } from "./authkit/HeroBackdrop";
 import { ParticleField } from "./authkit/ParticleField";
@@ -22,12 +23,12 @@ export function Hero() {
 
       <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 pt-32 text-center sm:pt-40">
         <Reveal>
-          <div className="flex items-center justify-center gap-5">
-            <span aria-hidden className="h-px w-14 bg-linear-to-l from-hairline to-transparent sm:w-24" />
-            <p className="whitespace-nowrap text-sm font-medium tracking-[0.02em] text-fog">
+          <div className="flex items-center justify-center gap-3 sm:gap-5">
+            <span aria-hidden className="h-px w-6 shrink-0 bg-linear-to-l from-hairline to-transparent sm:w-24" />
+            <p className="whitespace-nowrap text-xs font-medium tracking-[0.02em] text-fog sm:text-sm">
               Now running in your browser
             </p>
-            <span aria-hidden className="h-px w-14 bg-linear-to-r from-hairline to-transparent sm:w-24" />
+            <span aria-hidden className="h-px w-6 shrink-0 bg-linear-to-r from-hairline to-transparent sm:w-24" />
           </div>
         </Reveal>
 
@@ -41,6 +42,14 @@ export function Hero() {
           <p className="mx-auto mt-6 max-w-md text-pretty text-lg leading-relaxed text-mist">
             See how your code actually runs — every line, every variable, every step, drawn as it happens.
           </p>
+        </Reveal>
+        <Reveal delay={0.24}>
+          <Link
+            href="/app"
+            className="mt-7 inline-flex h-11 items-center justify-center rounded-full bg-void-violet px-7 text-sm font-medium text-white shadow-[0_0_24px_rgba(102,58,243,0.3)] transition-colors hover:bg-[#7248f5] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b8cf7]"
+          >
+            Get started
+          </Link>
         </Reveal>
       </div>
 
@@ -166,7 +175,7 @@ function ExecutionDashboard() {
           {/* Code editor + live console output */}
           <div className="flex flex-col border-b border-[rgba(186,215,247,0.08)] lg:border-b-0 lg:border-r">
             <PanelLabel>main.py</PanelLabel>
-            <div className="py-4 font-mono text-[13px] leading-[2.3]">
+            <div className="overflow-x-auto py-4 font-mono text-[13px] leading-[2.3]">
               {CODE.map((ln, idx) => {
                 const on = idx === snap.active;
                 return (
