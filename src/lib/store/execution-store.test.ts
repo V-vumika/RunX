@@ -8,9 +8,11 @@ vi.mock("@/lib/execution/providers", () => ({
 vi.mock("@/lib/analytics/posthog", () => ({ trackCodeExecuted: mocks.trackCodeExecuted }));
 
 import { useExecutionStore } from "./execution-store";
+import { useGuestRunsStore } from "./guest-runs-store";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useGuestRunsStore.setState({ isGuest: null, count: 0, dismissed: false, _pendingRuns: 0 });
   useExecutionStore.getState().reset();
   useExecutionStore.setState({ language: "python", isRunning: false });
   useExecutionStore.getState().setCode("print('PRIVATE_SOURCE')");
@@ -80,5 +82,24 @@ describe("restore saved run", () => {
     useExecutionStore.setState({ isRunning: true });
     useExecutionStore.getState().restoreRun({ code: "print('saved')", language: "python", stdin: "", inputs: {} });
     expect(useExecutionStore.getState().code).toBe("print('PRIVATE_SOURCE')");
+  });
+});
+
+describe("guest run counting", () => {
+  it("records one trigger before the worker settles, even if it fails", async () => {
+    const record = vi.spyOn(useGuestRunsStore.getState(), "recordRun");
+    mocks.run.mockRejectedValueOnce(new Error("Worker failed"));
+    await useExecutionStore.getState().run();
+    expect(record).toHaveBeenCalledOnce();
+    record.mockRestore();
+  });
+  it("does not count missing inputs or duplicate in-flight triggers", async () => {
+    const record = vi.spyOn(useGuestRunsStore.getState(), "recordRun");
+    useExecutionStore.getState().setCode("def solve(n):\n    return n");
+    await useExecutionStore.getState().run();
+    useExecutionStore.setState({ isRunning: true });
+    await useExecutionStore.getState().run();
+    expect(record).not.toHaveBeenCalled();
+    record.mockRestore();
   });
 });

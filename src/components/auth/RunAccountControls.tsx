@@ -57,7 +57,10 @@ function AccountControls({ allowSave }: { allowSave: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {allowSave && (
-        <Button size="sm" variant="outline" disabled={!user || loading || busy || isRunning || saving} onClick={() => { setMessage(""); setOpen(true); }} title={user ? "Save code and inputs to your account" : "Sign in to save runs"}>
+        <Button size="sm" variant="outline" disabled={!configured || loading || busy || isRunning || saving} onClick={() => {
+          if (!user) { void signIn(); return; }
+          setMessage(""); setOpen(true);
+        }} title={user ? "Save code and inputs to your account" : "Sign in to save runs"}>
           <Save className="size-3.5" /> Save Run
         </Button>
       )}

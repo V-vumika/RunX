@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { rememberOAuthDraft, takeOAuthDraft } from "@/lib/supabase/oauth-draft";
 import { useExecutionStore } from "@/lib/store/execution-store";
+import { useGuestRunsStore } from "@/lib/store/guest-runs-store";
 
 type AuthState = {
   user: User | null;
@@ -28,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const oauthFailure = useRef(false);
 
   useEffect(() => {
+    useGuestRunsStore.getState().setGuest(null);
     const params = new URLSearchParams(window.location.search);
     if (params.get("auth_error") === "oauth_failed") {
       oauthFailure.current = true;
@@ -44,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!active) return;
       if (event === "INITIAL_SESSION") return;
       authChanged = true;
+      useGuestRunsStore.getState().setGuest(!session?.user, true);
       // UI state only: every saved-runs API request verifies with getUser again.
       setUser(session?.user ?? null);
       setLoading(false);
@@ -52,13 +55,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void initialUser.then(({ data, error }) => {
       if (active && oauthFailure.current) setError("Google sign-in did not finish. Please try again.");
       if (active && !authChanged) {
+        useGuestRunsStore.getState().setGuest(error && error.name !== "AuthSessionMissingError" ? null : !data.user);
         setUser(error ? null : data.user);
         setLoading(false);
       }
     }).catch(() => {
-      if (active && !authChanged) { setUser(null); setLoading(false); setError("Could not check sign-in. Please retry."); }
+      if (active && !authChanged) {
+        useGuestRunsStore.getState().setGuest(null);
+        setUser(null); setLoading(false); setError("Could not check sign-in. Please retry.");
+      }
     });
-    return () => { active = false; subscription?.unsubscribe(); };
+    return () => { active = false; subscription?.unsubscribe(); useGuestRunsStore.getState().setGuest(null); };
   }, []);
 
   async function signIn() {

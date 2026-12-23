@@ -16,6 +16,7 @@ import { stepBudget } from "@/lib/execution/step-budget";
 import { staticComplexity } from "@/lib/explain/lang";
 import { trackCodeExecuted } from "@/lib/analytics/posthog";
 import type { RunDraft } from "@/lib/supabase/database.types";
+import { useGuestRunsStore } from "./guest-runs-store";
 
 /** Starter program: a loop accumulator + recursion, to exercise the visualizer. */
 export const DEFAULT_CODE = `def factorial(n):
@@ -284,6 +285,7 @@ export const useExecutionStore = create<ExecutionState>((set, get) => ({
       // typical demo list/trie serialize fully; breadth is still capped by
       // maxItems. (The JS engine ignores the trace-shaping options it doesn't
       // use — only stdin matters to it today.)
+      useGuestRunsStore.getState().recordRun();
       let result = await client.run(source, {
         maxDepth: 12,
         maxSteps: stepBudget(source),
